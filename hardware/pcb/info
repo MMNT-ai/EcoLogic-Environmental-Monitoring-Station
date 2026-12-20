@@ -1,0 +1,222 @@
+{
+  "uuid": "358dbac91d986e357e4383e5d8a101c2",
+  "path": "Offline/Solar%20Tracker%20Module",
+  "name": "Solar Tracker Module",
+  "content": "",
+  "created_at": "2026-10-27 11:14:32",
+  "updated_at": "2026-12-05 23:33:02",
+  "stick": "",
+  "documents": [
+    {
+      "uuid": "db17533282a9cfb385d025de3c4d5636",
+      "title": "Sheet_1",
+      "description": "",
+      "docType": "1",
+      "master": "",
+      "thumb": "/images/thumb-default.png",
+      "components": {
+        "a1a68e8402b9461199345d2cae776c3f": 4,
+        "a9aa2b14f188405792fa87ac344499a4": 4,
+        "a68dc5e6a9944c46b7604648a43dcd65": 5,
+        "8cb0931e7aee4571ab281a4f2e7b6e80": 1,
+        "fef609bf853c4723b7c52a2d8b509867": 1,
+        "290de94f632042f9b13fc1d395913a5a": 1
+      },
+      "BOM": [
+        [
+          "Value",
+          "Quantity",
+          "Package",
+          "Components",
+          "CustomPara"
+        ],
+        [
+          "ESP32 WROOM 30 pins",
+          1,
+          "ESP32 DEVKIT 30 PINS",
+          "2",
+          {
+            "Manufacturer Part": "ESP32-WROOM-32",
+            "Manufacturer": "Espressif Systems",
+            "Supplier": "",
+            "Supplier Part": "ESP32-WROOM-32"
+          }
+        ],
+        [
+          "5V",
+          4,
+          "HDR-M-2.54_1X3",
+          "AIR,OLED1,SERVO_H,SERVO_V",
+          {
+            "Manufacturer Part": "",
+            "Manufacturer": "",
+            "Supplier": "LCSC",
+            "Supplier Part": "C180248"
+          }
+        ],
+        [
+          "3.3v",
+          6,
+          "HDR-M-2.54_1X3",
+          "DHT11,LDR_DL,LDR_DR,LDR_TL,LDR_TR,RAIN",
+          {
+            "Manufacturer Part": "",
+            "Manufacturer": "",
+            "Supplier": "LCSC",
+            "Supplier Part": "C180248"
+          }
+        ],
+        [
+          "Power",
+          1,
+          "CONN-TH_2P-P5.00",
+          "P1",
+          {
+            "Manufacturer Part": "",
+            "Manufacturer": "",
+            "Supplier": "LCSC",
+            "Supplier Part": ""
+          }
+        ],
+        [
+          "10k",
+          4,
+          "R_AXIAL-0.3",
+          "R1,R2,R3,R4",
+          {
+            "Manufacturer Part": "",
+            "Manufacturer": "",
+            "Supplier": "",
+            "Supplier Part": ""
+          }
+        ]
+      ],
+      "updateTime": 1796506382,
+      "createTime": 1793092472,
+      "histories": [],
+      "created_at": "2026-10-27 11:14:32",
+      "updated_at": "2026-12-05 23:33:02"
+    },
+    {
+      "uuid": "55439c278c4cb699f0f01f418f3e5952",
+      "puuid": "358dbac91d986e357e4383e5d8a101c2",
+      "title": "PCB_Solar Tracker Module",
+      "filename": "PCB_Solar Tracker Module.json",
+      "description": "",
+      "docType": "3",
+      "master": "",
+      "thumb": "/images/thumb-default.png",
+      "components": {
+        "fcf95eb6ffc74df1821c99210f841c12": 1,
+        "9f77654394344f25b3de138e0fe05ff6": 5,
+        "70aa5812f21f4991bf427395d51849f4": 4,
+        "cb3e7fc4f9b84e5fa91ef3307f665f8c": 1,
+        "be1b3456245c4373bfecde52b7e1b1d6": 1,
+        "3eb1249f3ebb4284ae221b0379016582": 4
+      },
+      "BOM": [
+        [
+          "Value",
+          "Quantity",
+          "Package",
+          "Components",
+          "CustomPara"
+        ],
+        [
+          "ESP32 WROOM 30 pins",
+          1,
+          "ESP32 DEVKIT 30 PINS",
+          "2",
+          {
+            "Manufacturer Part": "ESP32-WROOM-32",
+            "Manufacturer": "Espressif Systems",
+            "Supplier": "",
+            "Supplier Part": "ESP32-WROOM-32"
+          }
+        ],
+        [
+          "5V",
+          3,
+          "HDR-M-2.54_1X3",
+          "AIR,SERVO_H,SERVO_V",
+          {
+            "Manufacturer Part": "",
+            "Manufacturer": "",
+            "Supplier": "LCSC",
+            "Supplier Part": "C180248"
+          }
+        ],
+        [
+          "3.3v",
+          2,
+          "HDR-M-2.54_1X3",
+          "DHT11,RAIN",
+          {
+            "Manufacturer Part": "",
+            "Manufacturer": "",
+            "Supplier": "LCSC",
+            "Supplier Part": "C180248"
+          }
+        ],
+        [
+          "3.3v",
+          4,
+          "HDR-M-2.54_1X2",
+          "LDR_DL,LDR_DR,LDR_TL,LDR_TR",
+          {
+            "Manufacturer Part": "",
+            "Manufacturer": "",
+            "Supplier": "LCSC",
+            "Supplier Part": "C124375"
+          }
+        ],
+        [
+          "5V",
+          1,
+          "HDR-TH_4P-P2.54-V-M-A",
+          "OLED1",
+          {
+            "Manufacturer Part": "5-146276-4",
+            "Manufacturer": "TE Connectivity(泰科电子)",
+            "Supplier": "LCSC",
+            "Supplier Part": "C3332208"
+          }
+        ],
+        [
+          "Power",
+          1,
+          "CONN-TH_2P-P5.00",
+          "P1",
+          {
+            "Manufacturer Part": "",
+            "Manufacturer": "",
+            "Supplier": "LCSC",
+            "Supplier Part": ""
+          }
+        ],
+        [
+          "10k",
+          4,
+          "R_AXIAL-0.3",
+          "R1,R2,R3,R4",
+          {
+            "Manufacturer Part": "",
+            "Manufacturer": "",
+            "Supplier": "",
+            "Supplier Part": ""
+          }
+        ]
+      ],
+      "updateTime": 1793282615,
+      "createTime": 1793095800,
+      "histories": [],
+      "created_at": "2026-10-27 12:10:00",
+      "updated_at": "2026-10-29 16:03:35"
+    }
+  ],
+  "sort": [],
+  "title": "Solar Tracker Module",
+  "foldername": "Solar Tracker Module",
+  "schfilename": "Solar Tracker Module.json",
+  "schfilemtime": 1796506383021
+}

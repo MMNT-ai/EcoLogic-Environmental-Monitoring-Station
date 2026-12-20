@@ -1,0 +1,26 @@
+# Secrets — never commit real credentials
+secrets.h
+.env
+*.env
+
+# Large raw datasets (documented in docs/MODEL_AND_DATA_PROVENANCE.md)
+weather_processed.csv
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Arduino / build artifacts
+build/
+*.elf
+*.bin
+*.hex
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

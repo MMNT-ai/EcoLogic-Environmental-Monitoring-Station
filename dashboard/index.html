@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ESP32 Solar Tracker &amp; TinyML Dashboard</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Connection & Status Bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Solar Tracker <span class="title-accent">TinyML</span></h1>
+          <p class="subtitle">ESP32 Dual-Axis Tracking &amp; Environmental Telemetry</p>
+        </div>
+      </div>
+
+      <form class="connection-controls" id="connectionForm" autocomplete="off">
+        <label class="sr-only" for="espAddressInput">ESP32 Address</label>
+        <div class="input-group">
+          <span class="input-prefix">ESP32</span>
+          <input
+            type="text"
+            id="espAddressInput"
+            placeholder="http://solar-tracker.local or http://192.168.1.50"
+            spellcheck="false"
+            inputmode="url"
+          />
+          <button type="submit" class="btn btn-primary" id="connectBtn">Connect</button>
+        </div>
+        <button type="button" class="btn btn-demo" id="demoToggleBtn" aria-pressed="false">
+          <span class="demo-dot" aria-hidden="true"></span>
+          <span id="demoBtnLabel">Demo Mode</span>
+        </button>
+      </form>
+
+      <div class="status-cluster">
+        <div class="status-badge is-disconnected" id="connectionBadge">
+          <span class="status-pulse" aria-hidden="true"></span>
+          <span id="connectionStatusText">Disconnected</span>
+        </div>
+
+        <div class="meta-pill" title="ESP32 Wi-Fi Signal Strength (RSSI)">
+          <div class="rssi-bars" id="rssiBars" data-level="0" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <span id="rssiValue">-- dBm</span>
+        </div>
+
+        <div class="meta-pill" title="ESP32 IP Address &amp; Uptime">
+          <span class="meta-label">IP</span>
+          <span class="mono" id="deviceIpValue">--</span>
+          <span class="meta-sep">&middot;</span>
+          <span class="mono" id="uptimeValue">00:00:00</span>
+        </div>
+
+        <div class="meta-pill" title="Last Telemetry Update">
+          <span class="meta-label">Updated</span>
+          <span class="mono" id="lastUpdateValue">--:--:--</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contextual Notice Banner -->
+    <div class="notice-banner hidden" id="noticeBanner" role="status" aria-live="polite">
+      <div class="notice-content" id="noticeText"></div>
+      <div class="notice-actions" id="noticeActions"></div>
+    </div>
+
+    <!-- Demo Scenario Strip (only visible in Demo Mode) -->
+    <section class="demo-bar hidden" id="demoBar" aria-label="Demo simulation scenarios">
+      <div class="demo-bar-label">
+        <strong>Demo Simulation</strong>
+        <span>Preview states without hardware:</span>
+      </div>
+      <div class="demo-presets">
+        <button type="button" class="preset-chip is-active" data-demo-preset="sunny">Clear &amp; Good Air</button>
+        <button type="button" class="preset-chip" data-demo-preset="moderate">Warm &amp; Moderate</button>
+        <button type="button" class="preset-chip" data-demo-preset="rain">Raining</button>
+        <button type="button" class="preset-chip" data-demo-preset="hazard">Hazard Alert</button>
+      </div>
+    </section>
+
+    <main class="dashboard-main">
+      <!-- Section 1: Live Environment KPI Cards -->
+      <section class="kpi-grid" aria-label="Live Environment Telemetry">
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Temperature</span>
+            <span class="kpi-icon" aria-hidden="true">&#127777;</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value mono" id="kpiTemp">--</span>
+            <span class="kpi-unit">&deg;C</span>
+          </div>
+          <div class="kpi-foot" id="kpiTempDelta">DHT11 Ambient</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Humidity</span>
+            <span class="kpi-icon" aria-hidden="true">&#128167;</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value mono" id="kpiHumidity">--</span>
+            <span class="kpi-unit">%</span>
+          </div>
+          <div class="kpi-bar-track">
+            <div class="kpi-bar-fill fill-hum" id="barHumidity" style="width: 0%"></div>
+          </div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Air Quality (MQ135)</span>
+            <span class="kpi-icon" aria-hidden="true">&#127788;</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value mono" id="kpiAirRaw">--</span>
+            <span class="kpi-unit">raw</span>
+          </div>
+          <div class="kpi-bar-track">
+            <div class="kpi-bar-fill fill-air" id="barAirRaw" style="width: 0%"></div>
+          </div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Rain Sensor</span>
+            <span class="kpi-icon" aria-hidden="true">&#9748;</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value mono" id="kpiRain">--</span>
+            <span class="kpi-unit">raw</span>
+          </div>
+          <div class="kpi-foot" id="kpiRainState">Dry surface</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">Light Intensity (LDR Avg)</span>
+            <span class="kpi-icon" aria-hidden="true">&#9728;</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value mono" id="kpiLdr">--</span>
+            <span class="kpi-unit">raw</span>
+          </div>
+          <div class="kpi-bar-track">
+            <div class="kpi-bar-fill fill-ldr" id="barLdr" style="width: 0%"></div>
+          </div>
+        </article>
+
+        <article class="card kpi-card weather-card" id="weatherCard">
+          <div class="kpi-head">
+            <span class="kpi-label">Weather State</span>
+            <span class="kpi-unit">Live Status</span>
+          </div>
+          <div class="weather-badge-wrap">
+            <span class="weather-badge state-clear" id="weatherStateBadge">
+              <span class="weather-symbol" id="weatherSymbol" aria-hidden="true">&#9728;</span>
+              <span id="weatherStateText">Clear</span>
+            </span>
+          </div>
+          <div class="kpi-foot" id="weatherHint">Auto environmental assessment</div>
+        </article>
+      </section>
+
+      <!-- Section 2: TinyML Insights & Solar Tracker Control -->
+      <section class="workspace-grid">
+        <!-- TinyML AI Insights Panel -->
+        <article class="card panel ai-panel">
+          <div class="panel-header">
+            <div>
+              <h2>TinyML AI Insights</h2>
+              <p class="panel-subtitle">On-device air-quality classifier &amp; 6-horizon temperature regressor</p>
+            </div>
+            <span class="chip chip-neutral" id="aiReadyChip">Waiting for sensors</span>
+          </div>
+
+          <div class="ai-top-grid">
+            <div class="ai-subcard">
+              <div class="subcard-label">Predicted Air Quality</div>
+              <div class="aq-display">
+                <span class="aq-badge aq-waiting" id="airQualityBadge">Waiting for sensors</span>
+              </div>
+              <p class="subcard-note" id="airQualityNote">
+                Decision tree model using DHT11 temp, humidity &amp; MQ135 reading.
+              </p>
+            </div>
+
+            <div class="ai-subcard">
+              <div class="subcard-head-row">
+                <span class="subcard-label">Forecast Model Warm-Up</span>
+                <span class="chip chip-warn" id="historyReadyBadge">Warming Up</span>
+              </div>
+              <div class="warmup-stats">
+                <span class="warmup-count mono" id="warmupCountText">0 / 5</span>
+                <span class="warmup-desc">prior hours collected</span>
+              </div>
+              <div class="warmup-segments" id="warmupSegments" aria-label="Hourly history progress">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <p class="subcard-note" id="warmupNote">
+                Collecting hourly samples in RAM. Predictions stabilize once 5 prior hours exist.
+              </p>
+            </div>
+          </div>
+
+          <div class="forecast-section">
+            <div class="forecast-head">
+              <h3>6-Hour Temperature Forecast (+1h to +6h)</h3>
+              <span class="forecast-range mono" id="forecastSummary">--</span>
+            </div>
+            <div class="chart-box chart-forecast">
+              <canvas id="forecastChart" aria-label="6-hour temperature forecast chart"></canvas>
+            </div>
+            <div class="forecast-cards" id="forecastCards"></div>
+          </div>
+        </article>
+
+        <!-- Dual-Axis Solar Tracker & Manual Control Panel -->
+        <article class="card panel tracker-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Dual-Axis Solar Tracker</h2>
+              <p class="panel-subtitle">Servo orientation &amp; manual override control</p>
+            </div>
+            <label class="mode-switch" for="manualModeToggle">
+              <input type="checkbox" id="manualModeToggle" />
+              <span class="switch-track" aria-hidden="true">
+                <span class="switch-thumb"></span>
+              </span>
+              <span class="switch-label" id="modeLabel">Auto</span>
+            </label>
+          </div>
+
+          <div class="gauges-grid">
+            <div class="gauge-card">
+              <svg class="arc-gauge" viewBox="0 0 180 112" aria-label="Horizontal angle gauge">
+                <path class="gauge-track" d="M 20 94 A 70 70 0 0 1 160 94" />
+                <path class="gauge-fill gauge-fill-h" id="gaugeFillH" d="M 20 94 A 70 70 0 0 1 160 94" />
+                <line class="gauge-needle" id="gaugeNeedleH" x1="90" y1="94" x2="90" y2="30" />
+                <circle class="gauge-pivot" cx="90" cy="94" r="5" />
+                <text class="gauge-bound" x="14" y="108">0&deg;</text>
+                <text class="gauge-bound" x="82" y="16">90&deg;</text>
+                <text class="gauge-bound" x="146" y="108">180&deg;</text>
+              </svg>
+              <div class="gauge-meta">
+                <span class="gauge-title">Horizontal (H)</span>
+                <span class="gauge-readout mono" id="gaugeValH">90&deg;</span>
+              </div>
+            </div>
+
+            <div class="gauge-card">
+              <svg class="arc-gauge" viewBox="0 0 180 112" aria-label="Vertical angle gauge">
+                <path class="gauge-track" d="M 20 94 A 70 70 0 0 1 160 94" />
+                <path class="gauge-fill gauge-fill-v" id="gaugeFillV" d="M 20 94 A 70 70 0 0 1 160 94" />
+                <line class="gauge-needle" id="gaugeNeedleV" x1="90" y1="94" x2="90" y2="30" />
+                <circle class="gauge-pivot" cx="90" cy="94" r="5" />
+                <text class="gauge-bound" x="14" y="108">0&deg;</text>
+                <text class="gauge-bound" x="82" y="16">90&deg;</text>
+                <text class="gauge-bound" x="146" y="108">180&deg;</text>
+              </svg>
+              <div class="gauge-meta">
+                <span class="gauge-title">Vertical (V)</span>
+                <span class="gauge-readout mono" id="gaugeValV">90&deg;</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-preview-box">
+            <div class="panel-stage">
+              <div class="solar-panel-3d" id="solarPanelPreview">
+                <div class="solar-cells"></div>
+              </div>
+            </div>
+            <div class="panel-preview-info">
+              <span class="preview-title">Panel Orientation Preview</span>
+              <span class="preview-coords mono" id="panelPreviewCoords">Azimuth 90&deg; &middot; Tilt 90&deg;</span>
+            </div>
+          </div>
+
+          <div class="manual-controls is-locked" id="manualControlsBox">
+            <div class="controls-top">
+              <span class="controls-hint" id="controlsHint">
+                Switch to <strong>Manual</strong> mode to move servos manually.
+              </span>
+              <span class="sync-badge" id="controlSyncBadge">Synced</span>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="sliderH">Horizontal Servo Angle (H)</label>
+                <span class="slider-value mono" id="sliderValH">90&deg;</span>
+              </div>
+              <input type="range" id="sliderH" min="0" max="180" step="1" value="90" disabled />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="sliderV">Vertical Servo Angle (V)</label>
+                <span class="slider-value mono" id="sliderValV">90&deg;</span>
+              </div>
+              <input type="range" id="sliderV" min="0" max="180" step="1" value="90" disabled />
+            </div>
+
+            <div class="manual-actions">
+              <button type="button" class="btn btn-secondary" id="centerServosBtn" disabled>
+                Center (90&deg; / 90&deg;)
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Section 3: Real-Time Telemetry Rolling Chart -->
+      <section class="card panel telemetry-panel" aria-label="Real-Time Telemetry Chart">
+        <div class="panel-header telemetry-header">
+          <div>
+            <h2>Real-Time Telemetry History</h2>
+            <p class="panel-subtitle">
+              Last 60 readings &middot; <span class="mono" id="historyCountText">0 / 60 points</span>
+            </p>
+          </div>
+          <div class="telemetry-toolbar">
+            <div class="series-toggles" id="seriesToggles">
+              <button type="button" class="series-pill is-active" data-series="temperature">
+                <span class="series-dot dot-temp"></span>Temp (&deg;C)
+              </button>
+              <button type="button" class="series-pill is-active" data-series="humidity">
+                <span class="series-dot dot-hum"></span>Humidity (%)
+              </button>
+              <button type="button" class="series-pill is-active" data-series="airQualityRaw">
+                <span class="series-dot dot-air"></span>Air (Raw)
+              </button>
+            </div>
+            <div class="telemetry-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="pausePollingBtn">Pause</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="clearHistoryBtn">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-box chart-telemetry">
+          <canvas id="telemetryChart" aria-label="Real-time temperature, humidity, and air quality telemetry chart"></canvas>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
