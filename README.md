@@ -149,3 +149,9 @@ Maker Internship Program 26 · EME Creativa × OIS · Mentor: Eng. Mahmoud Moham
 ## License
 
 MIT — see [`LICENSE`](LICENSE).
+
+---
+## Mohamed Mostafa Nasr
+Electronics & Communications Engineering student working across Analog IC Design, Verilog/RTL, DSP, Embedded/IoT, and AI.
+- GitHub: [github.com/MMNT-ai](https://github.com/MMNT-ai)
+- LinkedIn: [linkedin.com/in/mohamed-mostafa-0b732234a](https://www.linkedin.com/in/mohamed-mostafa-0b732234a)
